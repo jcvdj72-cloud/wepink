@@ -27,9 +27,6 @@ function isVideoUrl(url: string | null | undefined): boolean {
 export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) {
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [posterVisible, setPosterVisible] = useState(true);
-  const [posterFailed, setPosterFailed] = useState(false);
-  const posterVisibleRef = useRef(true);
 
   // Evita duplicar el video principal: si el póster o el video final
   // apuntan al mismo archivo que `video` (datos antiguos o URL pegada
@@ -67,11 +64,6 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
     const enter = Math.max(enterApproach, enterScroll);
 
     const merge = easeOut(clamp01((progress - 0.18) / 0.1));
-    const showPoster = merge < 0.55;
-    if (showPoster !== posterVisibleRef.current) {
-      posterVisibleRef.current = showPoster;
-      setPosterVisible(showPoster);
-    }
     const unified = video3Url ? easeOut(clamp01((progress - 0.38) / 0.18)) : 0;
     const outro = easeOut(clamp01((progress - 0.92) / 0.08));
 
@@ -186,37 +178,6 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 muted={muted}
               />
             </article>
-
-            {posterUrl && !posterFailed ? (
-              <div
-                aria-hidden
-                className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-500 ${
-                  posterVisible && !posterFailed ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                {posterIsVideo ? (
-                  <video
-                    src={posterUrl}
-                    className="h-full w-full object-cover"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    onError={() => setPosterFailed(true)}
-                    aria-hidden
-                  />
-                ) : (
-                  <Image
-                    src={posterUrl}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    className="object-cover"
-                  />
-                )}
-              </div>
-            ) : null}
 
             <div className="fusion-caption fusion-caption--top">
               <p className="text-[9px] uppercase tracking-[0.28em] text-white/70">
