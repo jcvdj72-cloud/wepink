@@ -7,11 +7,11 @@ import { useSectionProgress } from "@/lib/use-scroll-progress";
 import { PlaceholderMedia } from "./placeholder-media";
 
 type VideoFusionProps = {
-  /** Video vertical 9:16 que se parte en dos mitades. */
+  /** Video principal (video1): se muestra arriba. */
   video: string | null;
-  /** Primer frame del video: póster y fondo desenfocado. */
+  /** Póster o video1Poster: imagen de fondo/respaldo o video inferior. */
   poster: string | null;
-  /** Video final opcional. Sin él, las dos mitades quedan unidas. */
+  /** Video final opcional. Solo se muestra si no se usa como video inferior. */
   video3?: string | null;
 };
 
@@ -47,11 +47,23 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
   const posterIsVideo = isVideoUrl(posterUrl);
   const posterAttr = posterIsVideo ? null : posterUrl;
 
+  // Arriba va el video principal; abajo, el primer video distinto disponible
+  // entre el póster (si es video) y el video final. Si no hay otro, se repite
+  // el principal (misma URL arriba y abajo, sin duplicar capas).
+  const topVideo = mainVideo;
+  const bottomVideo =
+    [posterUrl, video3Url].find(
+      (url) => url && isVideoUrl(url) && url !== mainVideo,
+    ) ?? mainVideo;
+
+  // El overlay final solo se muestra si `video3` existe y no se está usando
+  // como video inferior.
+  const showUnified = Boolean(video3Url && video3Url !== bottomVideo);
+
   const topVideoRef = useRef<HTMLVideoElement>(null);
   const bottomVideoRef = useRef<HTMLVideoElement>(null);
   const unifiedVideoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
-  const syncedRef = useRef(false);
 
   const stageRef = useSectionProgress<HTMLDivElement>((progress, element) => {
     const rect = element.getBoundingClientRect();
@@ -64,24 +76,15 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
     const enter = Math.max(enterApproach, enterScroll);
 
     const merge = easeOut(clamp01((progress - 0.18) / 0.1));
-    const unified = video3Url ? easeOut(clamp01((progress - 0.38) / 0.18)) : 0;
+    const unified = showUnified
+      ? easeOut(clamp01((progress - 0.38) / 0.18))
+      : 0;
     const outro = easeOut(clamp01((progress - 0.92) / 0.08));
 
     element.style.setProperty("--enter", enter.toFixed(4));
     element.style.setProperty("--merge", merge.toFixed(4));
     element.style.setProperty("--unified", unified.toFixed(4));
     element.style.setProperty("--outro", outro.toFixed(4));
-
-    // Iguala el frame de ambas mitades justo antes de que se junten.
-    if (merge > 0.45 && !syncedRef.current) {
-      syncedRef.current = true;
-      const top = topVideoRef.current;
-      const bottom = bottomVideoRef.current;
-      if (top && bottom && top.readyState >= 1 && bottom.readyState >= 1) {
-        bottom.currentTime = top.currentTime;
-      }
-    }
-    if (merge < 0.1) syncedRef.current = false;
 
     const controls = controlsRef.current;
     if (controls) {
@@ -157,10 +160,10 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
 
             <article className="fusion-panel fusion-panel--1">
               <PlaceholderMedia
-                label="[Placeholder Video 1 · mitad superior]"
+                label="[Placeholder Video 1 · video superior]"
                 hint="1080 × 1920 px · vertical 9:16"
                 kind="video"
-                src={video}
+                src={topVideo}
                 poster={posterAttr}
                 videoRef={topVideoRef}
                 muted={muted}
@@ -169,10 +172,10 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
 
             <article className="fusion-panel fusion-panel--2">
               <PlaceholderMedia
-                label="[Placeholder Video 1 · mitad inferior]"
+                label="[Placeholder Video 2 · video inferior]"
                 hint="1080 × 1920 px · vertical 9:16"
                 kind="video"
-                src={video}
+                src={bottomVideo}
                 poster={posterAttr}
                 videoRef={bottomVideoRef}
                 muted={muted}
@@ -197,7 +200,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
               </p>
             </div>
 
-            {video3Url ? (
+            {showUnified ? (
               <div className="fusion-unified">
                 <PlaceholderMedia
                   label="[Placeholder Video 3 · video final]"
