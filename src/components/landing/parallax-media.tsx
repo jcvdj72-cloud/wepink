@@ -46,7 +46,7 @@ export function ParallaxMedia({
       return;
     }
     if (video.paused) {
-      void video.play();
+      void video.play().catch(() => {});
       setPlaying(true);
     } else {
       video.pause();

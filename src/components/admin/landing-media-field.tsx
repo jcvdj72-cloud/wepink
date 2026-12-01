@@ -111,6 +111,15 @@ export function LandingMediaField({
       return;
     }
 
+    const contentType =
+      file.type && file.type.startsWith("video/")
+        ? file.type
+        : /\.mov$/i.test(file.name)
+          ? "video/quicktime"
+          : /\.webm$/i.test(file.name)
+            ? "video/webm"
+            : "video/mp4";
+
     setBusy(true);
     setError(null);
     try {
@@ -119,7 +128,7 @@ export function LandingMediaField({
         storageKey,
         file.name,
         file.size,
-        file.type,
+        contentType,
       );
       if (!prep.ok || !prep.path || !prep.bucket) {
         setError(prep.error ?? "No se pudo preparar la subida del video.");
@@ -131,7 +140,7 @@ export function LandingMediaField({
       const { error: uploadError } = await supabase.storage
         .from(prep.bucket)
         .upload(prep.path, file, {
-          contentType: file.type,
+          contentType,
           upsert: false,
         });
 
@@ -174,7 +183,8 @@ export function LandingMediaField({
     setError(null);
     clearObjectUrl();
 
-    const isVideo = file.type.startsWith("video/");
+    const isVideo =
+      file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
     if (isVideo && acceptVideo) {
       await handleVideoFile(file);
     } else {

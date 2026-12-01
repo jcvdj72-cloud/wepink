@@ -99,7 +99,17 @@ export async function prepareVideoUpload(
   const token = await requireAdminToken();
   if (!token) return { ok: false, error: "Sin acceso." };
 
-  if (!(ALLOWED_VIDEO_TYPES as readonly string[]).includes(mimeType)) {
+  const mime = (ALLOWED_VIDEO_TYPES as readonly string[]).includes(mimeType)
+    ? mimeType
+    : /\.mov$/i.test(fileName)
+      ? "video/quicktime"
+      : /\.webm$/i.test(fileName)
+        ? "video/webm"
+        : /\.mp4$/i.test(fileName)
+          ? "video/mp4"
+          : mimeType;
+
+  if (!(ALLOWED_VIDEO_TYPES as readonly string[]).includes(mime)) {
     return {
       ok: false,
       error: "Formato de video no permitido. Usa MP4, WebM o MOV.",
@@ -120,7 +130,7 @@ export async function prepareVideoUpload(
     };
   }
 
-  const ext = videoExtension(mimeType);
+  const ext = videoExtension(mime);
   if (!ext) return { ok: false, error: "No se pudo determinar el formato." };
 
   const safeKey = storageKey.replace(/[^a-z0-9_-]/gi, "_").slice(0, 40);
