@@ -1,0 +1,1281 @@
+/* ============================================================
+   Landing editorial · WePink
+   Todo el color sale de los tokens del tema. Sin tonos fijos.
+   ============================================================ */
+
+body:has(.landing) {
+  /* `clip` no crea contenedor de scroll: mantiene el sticky sano. */
+  overflow-x: clip;
+}
+
+.landing {
+  --landing-wash: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  --landing-hairline: color-mix(in srgb, var(--primary) 22%, var(--border));
+  font-family: var(--font-ui), "Jost", "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  overflow-x: clip;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing {
+    /* Fondo base de la landing: malla suave derivada del tema activo.
+       Evita el color plano y aporta profundidad coherente con la paleta. */
+    background-image:
+      radial-gradient(
+        120% 72% at 50% -8%,
+        color-mix(in srgb, var(--primary) 14%, transparent) 0%,
+        transparent 58%
+      ),
+      radial-gradient(
+        82% 60% at 108% 6%,
+        color-mix(in srgb, var(--rose) 20%, transparent) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        72% 56% at -8% 24%,
+        color-mix(in srgb, var(--primary-soft) 18%, transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        120% 54% at 50% 112%,
+        color-mix(in srgb, var(--foreground) 6%, transparent) 0%,
+        transparent 64%
+      );
+  }
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.015em;
+}
+
+.landing .editorial-serif {
+  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+}
+
+.landing .editorial-sans,
+.landing .product-title {
+  font-family: var(--font-ui), "Jost", "Segoe UI", system-ui, sans-serif;
+}
+
+.landing .eyebrow {
+  font-family: var(--font-ui), "Jost", system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+/* Superficie con profundidad sutil: degradado vertical muy leve y
+   hairlines arriba/abajo. Fallback sólido si color-mix no se soporta. */
+.landing .section-wash {
+  position: relative;
+  background-color: var(--surface);
+  background-image: linear-gradient(
+    180deg,
+    var(--surface) 0%,
+    var(--background) 100%
+  );
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .section-wash {
+    background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+    background-image:
+      radial-gradient(
+        52% 46% at 82% 0%,
+        color-mix(in srgb, var(--rose) 26%, transparent) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        60% 50% at 12% 100%,
+        color-mix(in srgb, var(--primary) 18%, transparent) 0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--primary) 12%, var(--surface)) 0%,
+        color-mix(in srgb, var(--primary) 4%, var(--surface)) 42%,
+        color-mix(in srgb, var(--primary) 4%, var(--surface)) 58%,
+        color-mix(in srgb, var(--rose) 18%, var(--surface)) 100%
+      );
+    border-top-color: color-mix(
+      in srgb,
+      var(--primary) 26%,
+      var(--border)
+    );
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--rose) 30%,
+      var(--border)
+    );
+  }
+}
+
+/* Secciones editoriales con malla de color: antes eran un fondo plano.
+   Aportan profundidad y acabado sin romper el ritmo del tema. */
+.landing .section-ambient {
+  position: relative;
+  background-color: var(--background);
+  background-image: linear-gradient(
+    180deg,
+    var(--surface) 0%,
+    var(--background) 58%
+  );
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .section-ambient {
+    background-image:
+      radial-gradient(
+        58% 48% at 14% 0%,
+        color-mix(in srgb, var(--rose) 18%, transparent) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        52% 44% at 86% 10%,
+        color-mix(in srgb, var(--primary) 17%, transparent) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        64% 52% at 50% 112%,
+        color-mix(in srgb, var(--rose) 24%, transparent) 0%,
+        transparent 60%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--rose) 8%, var(--background)) 0%,
+        color-mix(in srgb, var(--surface) 42%, var(--background)) 24%,
+        var(--background) 58%
+      );
+    border-top-color: color-mix(in srgb, var(--rose) 30%, var(--border));
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--primary) 22%,
+      var(--border)
+    );
+  }
+}
+
+.landing .hairline {
+  background-color: var(--landing-hairline);
+}
+
+/* ---------- Superficies y acentos reutilizables ---------- */
+
+/* Tarjeta/superficie elevada: fondo --surface, borde y sombra suave. */
+.landing .surface-raised {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px -32px rgba(59, 43, 51, 0.4);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .surface-raised {
+    border-color: color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+    box-shadow:
+       inset 0 1px 0 color-mix(in srgb, #ffffff 90%, transparent),
+       0 22px 46px -34px color-mix(in srgb, var(--foreground) 52%, transparent);
+  }
+}
+
+/* Marco de acento fino en --primary. */
+.landing .accent-frame {
+  border: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .accent-frame {
+    border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+  }
+}
+
+/* Separador horizontal con degradado de acento en el centro. */
+.landing .section-divider {
+  height: 1px;
+  width: 100%;
+  background-color: var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .section-divider {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+       color-mix(in srgb, var(--primary) 40%, var(--border)) 50%,
+      transparent 100%
+    );
+  }
+}
+
+/* ---------- Botones y badges reutilizables ---------- */
+
+/* Solo color/fondo/borde/sombra: sin transiciones ni layout. */
+
+.landing .btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 30px -18px rgba(59, 43, 51, 0.45);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .btn-primary {
+    background-color: var(--primary);
+    background-image: linear-gradient(
+      135deg,
+      var(--primary) 0%,
+      color-mix(in srgb, var(--primary) 72%, var(--rose)) 100%
+    );
+    border-color: color-mix(in srgb, var(--primary) 70%, var(--border));
+    box-shadow:
+      0 16px 30px -18px color-mix(in srgb, var(--foreground) 55%, transparent),
+      inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent);
+  }
+}
+
+.landing .btn-outline {
+  background-color: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .btn-outline {
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  }
+}
+
+.landing .badge-strong {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .badge-strong {
+    background-color: var(--primary);
+    background-image: linear-gradient(
+      135deg,
+      var(--primary) 0%,
+      color-mix(in srgb, var(--primary) 68%, var(--rose)) 100%
+    );
+    border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+  }
+}
+
+.landing .badge-soft {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .badge-soft {
+    background-color: color-mix(
+      in srgb,
+      var(--primary-soft) 80%,
+      var(--surface)
+    );
+    border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
+  }
+}
+
+/* Halos decorativos (sutiles) para dar profundidad a secciones editoriales. */
+.landing .halo-primary {
+  background-image: radial-gradient(
+    58% 52% at 50% 0%,
+    color-mix(in srgb, var(--primary) 13%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+.landing .halo-rose {
+  background-image: radial-gradient(
+    55% 48% at 82% 12%,
+    color-mix(in srgb, var(--rose) 28%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+/* Velo del banner de cierre: degradado con profundidad, legible sobre media. */
+.landing .closing-veil {
+  background-color: rgba(59, 43, 51, 0.58);
+  background-image: linear-gradient(
+    180deg,
+    rgba(59, 43, 51, 0.5) 0%,
+    rgba(59, 43, 51, 0.6) 50%,
+    rgba(59, 43, 51, 0.76) 100%
+  );
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .closing-veil {
+    background-color: color-mix(in srgb, var(--foreground) 58%, transparent);
+    background-image:
+      radial-gradient(
+        70% 60% at 50% 108%,
+        color-mix(in srgb, var(--primary) 18%, transparent) 0%,
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--foreground) 50%, transparent) 0%,
+        color-mix(in srgb, var(--foreground) 60%, transparent) 50%,
+        color-mix(in srgb, var(--foreground) 76%, transparent) 100%
+      );
+  }
+}
+
+/* Estado sólido del encabezado: cristal tintado translúcido (glass) con lente óptica.
+   Conserva ancho, logo y controles; solo cambia el acabado visual.
+   Tinte rosado/champán (no blanco) para que se lea como vidrio sobre el fondo claro. */
+.landing .header-solid {
+  background-color: color-mix(in srgb, var(--surface) 16%, transparent);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rose) 32%, transparent) 0%,
+    color-mix(in srgb, var(--primary-soft) 20%, transparent) 54%,
+    color-mix(in srgb, var(--primary) 10%, transparent) 100%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 60%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--primary) 20%, transparent),
+    0 10px 24px -18px color-mix(in srgb, var(--foreground) 28%, transparent);
+}
+
+/* Fallback: vidrio esmerilado con blur si no hay soporte de lente url(). */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .landing .header-solid {
+    -webkit-backdrop-filter: blur(12px) saturate(1.3) brightness(1.03);
+    backdrop-filter: blur(12px) saturate(1.3) brightness(1.03);
+  }
+}
+
+/* Lente óptica (Chrome/Edge): refracta el fondo con el mapa radial. */
+@supports (backdrop-filter: url(#lente-cristal)) {
+  .landing .header-solid {
+    -webkit-backdrop-filter: url(#lente-cristal) blur(2px) saturate(1.3)
+      brightness(1.03);
+    backdrop-filter: url(#lente-cristal) blur(2px) saturate(1.3) brightness(1.03);
+  }
+}
+
+/* Cristal más ligero en móvil para cuidar el rendimiento. */
+@media (max-width: 767px) {
+  .landing .header-solid {
+    background-color: color-mix(in srgb, var(--surface) 24%, transparent);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--rose) 36%, transparent) 0%,
+      color-mix(in srgb, var(--primary-soft) 22%, transparent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 55%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--primary) 18%, transparent),
+      0 8px 18px -16px color-mix(in srgb, var(--foreground) 24%, transparent);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .landing .header-solid {
+      -webkit-backdrop-filter: blur(9px) saturate(1.2) brightness(1.02);
+      backdrop-filter: blur(9px) saturate(1.2) brightness(1.02);
+    }
+  }
+}
+
+/* Superficie del pie de página: degradado suave desde el fondo. */
+.landing .footer-surface {
+  background-color: var(--surface);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .footer-surface {
+    background-image:
+      radial-gradient(
+        70% 80% at 50% 118%,
+        color-mix(in srgb, var(--primary) 12%, transparent) 0%,
+        transparent 66%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--surface) 74%, var(--background)) 0%,
+        color-mix(in srgb, var(--surface) 90%, var(--primary-soft)) 38%,
+        var(--surface) 52%
+      );
+    border-top: 1px solid color-mix(
+      in srgb,
+      var(--primary) 18%,
+      var(--border)
+    );
+  }
+}
+
+/* ---------- Placeholders de medios ---------- */
+
+.landing .media-placeholder {
+  background-color: var(--surface);
+  background-image: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--primary) 20%, var(--surface)) 0%,
+    color-mix(in srgb, var(--primary) 6%, var(--surface)) 46%,
+    color-mix(in srgb, var(--foreground) 8%, var(--surface)) 100%
+  );
+}
+
+.landing .media-placeholder::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--foreground) 6%, transparent) 0 1px,
+    transparent 1px 16px
+  );
+  opacity: 0.5;
+}
+
+/* Color opaco detrás de una imagen o video mientras carga. */
+.landing .media-base {
+  background-color: color-mix(in srgb, var(--foreground) 8%, var(--surface));
+}
+
+.landing .product-media-tone {
+  background-color: color-mix(in srgb, var(--foreground) 4%, var(--surface));
+}
+
+/* ---------- Entrada del hero ---------- */
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.landing .hero-line {
+  animation: landing-rise 900ms cubic-bezier(0.32, 0, 0.16, 1) both;
+}
+
+/* ---------- Revelados al hacer scroll ---------- */
+
+.landing [data-reveal="rise"] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 800ms cubic-bezier(0.32, 0, 0.16, 1),
+    transform 800ms cubic-bezier(0.32, 0, 0.16, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.landing [data-reveal="rise"].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.landing [data-reveal="fade"] {
+  opacity: 0;
+  transition: opacity 900ms ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.landing [data-reveal="fade"].is-visible {
+  opacity: 1;
+}
+
+.landing [data-reveal="sweep"] .sweep-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.landing [data-reveal="sweep"] .sweep-line > span {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 950ms cubic-bezier(0.32, 0, 0.16, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.landing [data-reveal="sweep"] .sweep-line:nth-child(2) > span {
+  transition-delay: calc(var(--reveal-delay, 0ms) + 110ms);
+}
+
+.landing [data-reveal="sweep"].is-visible .sweep-line > span {
+  transform: none;
+}
+
+/* ---------- Parallax ---------- */
+
+.landing .parallax-layer {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* ---------- Fusión de dos mitades ---------- */
+
+.landing .fusion-stage {
+  --fusion-pad: 1rem;
+  --fusion-base: var(--background);
+  --enter: 0;
+  --merge: 0;
+  --unified: 0;
+  --outro: 0;
+  position: relative;
+  height: 240vh;
+  background-color: var(--background);
+}
+
+.landing .fusion-sticky {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: var(--fusion-pad);
+}
+
+/* Móvil: el conjunto de las dos mitades mide exactamente 9:16.
+   `overflow: visible` para que las mitades entren desde los bordes
+   exteriores de la pantalla sin recorte prematuro; el recorte lo
+   hace `.fusion-sticky` (100svh, overflow: hidden). */
+.landing .fusion-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  width: min(100%, calc((100svh - 2 * var(--fusion-pad)) * 9 / 16));
+  border-radius: 1.5rem;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Relleno estable mientras las mitades entran: nunca un marco vacío. */
+.landing .fusion-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background-color: var(--fusion-base);
+  background-image: none;
+}
+
+.landing .fusion-backdrop-img {
+  object-fit: cover;
+  opacity: 0.55;
+  filter: blur(26px) saturate(1.1);
+  transform: scale(1.2);
+}
+
+/* Cada tarjeta es la mitad de un mismo video 9:16. */
+.landing .fusion-panel {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background-color: var(--fusion-base);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.landing .fusion-panel--1 {
+  top: 0;
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+  transform: translate3d(calc(-100vw * (1 - var(--enter))), 0, 0);
+}
+
+.landing .fusion-panel--2 {
+  bottom: 0;
+  border-bottom-left-radius: 1.5rem;
+  border-bottom-right-radius: 1.5rem;
+  transform: translate3d(calc(100vw * (1 - var(--enter))), 0, 0);
+}
+
+.landing .fusion-panel--1 :is(img, video) {
+  object-position: 50% 0%;
+}
+
+.landing .fusion-panel--2 :is(img, video) {
+  object-position: 50% 100%;
+}
+
+.landing .fusion-panel .media-base,
+.landing .fusion-unified .media-base {
+  background-color: var(--fusion-base);
+}
+
+.landing .fusion-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 0.9rem 1rem;
+  opacity: calc(1 - var(--merge));
+  pointer-events: none;
+}
+
+.landing .fusion-caption--top {
+  top: 0;
+  background-image: none;
+}
+
+.landing .fusion-caption--bottom {
+  bottom: 0;
+  background-image: none;
+}
+
+/* Solo se pinta si hay video final real. */
+.landing .fusion-unified {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background-color: var(--fusion-base);
+  opacity: var(--unified);
+  pointer-events: none;
+}
+
+.landing .fusion-unified-shade {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.62),
+    rgba(0, 0, 0, 0.05) 45%,
+    transparent
+  );
+}
+
+.landing .fusion-unified-copy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 1.25rem;
+}
+
+.landing .fusion-controls {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: var(--merge);
+}
+
+/* Fundido final hacia el fondo de la página: sin corte a negro. */
+.landing .fusion-outro {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background-color: var(--background);
+  opacity: var(--outro);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .landing .fusion-stage {
+    --fusion-pad: 2rem;
+    height: 340vh;
+  }
+
+  .landing .fusion-frame {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    width: min(100%, calc((100svh - 2 * var(--fusion-pad)) * 16 / 9), 72rem);
+    overflow: hidden;
+    border-radius: 2rem;
+    background-color: var(--fusion-base);
+    box-shadow: 0 40px 90px -50px
+      color-mix(in srgb, var(--foreground) 70%, transparent);
+  }
+
+  .landing .fusion-backdrop {
+    border-radius: 2rem;
+  }
+
+  .landing .fusion-panel {
+    width: 50%;
+    height: 100%;
+  }
+
+  .landing .fusion-panel--1 {
+    left: 0;
+    border-radius: 0;
+  }
+
+  .landing .fusion-panel--2 {
+    right: 0;
+    border-radius: 0;
+  }
+
+  .landing .fusion-caption {
+    padding: 1.5rem;
+  }
+
+  .landing .fusion-unified-copy {
+    padding: 2.5rem;
+  }
+
+  .landing .fusion-controls {
+    bottom: 2.5rem;
+    right: 2.5rem;
+  }
+}
+
+/* ---------- Utilidades ---------- */
+
+.landing .hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.landing .hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Accesibilidad y rendimiento ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .hero-line {
+    animation: none;
+    opacity: 1;
+  }
+
+  .landing [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .landing [data-reveal="sweep"] .sweep-line > span {
+    transform: none !important;
+  }
+
+  .landing .parallax-layer {
+    transform: none !important;
+  }
+
+  .landing .fusion-stage {
+    height: 100svh;
+  }
+
+  .landing .fusion-panel {
+    transform: none !important;
+  }
+
+  .landing .fusion-unified {
+    opacity: 1;
+  }
+
+  .landing .fusion-outro {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .landing [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .landing [data-reveal="sweep"] .sweep-line > span {
+    transform: none !important;
+  }
+
+  .landing .fusion-stage {
+    height: 100svh;
+  }
+
+  .landing .fusion-panel {
+    transform: none !important;
+  }
+
+  .landing .fusion-unified,
+  .landing .fusion-outro {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Boutique · más calidez y carácter en la landing
+   Solo aplica a presets Boutique (data-collection="boutique").
+   Cambia fondos/bordes/sombras; NO altera el color del texto.
+   ============================================================ */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing[data-collection="boutique"] {
+    --landing-wash: color-mix(in srgb, var(--primary) 10%, var(--surface));
+    --landing-hairline: color-mix(in srgb, var(--primary) 30%, var(--border));
+    background-image:
+      radial-gradient(120% 72% at 50% -8%, color-mix(in srgb, var(--primary) 16%, transparent) 0%, transparent 58%),
+      radial-gradient(82% 60% at 108% 6%, color-mix(in srgb, var(--rose) 32%, transparent) 0%, transparent 60%),
+      radial-gradient(72% 56% at -8% 24%, color-mix(in srgb, var(--primary-soft) 32%, transparent) 0%, transparent 62%),
+      radial-gradient(96% 62% at 50% 110%, color-mix(in srgb, var(--rose) 20%, transparent) 0%, transparent 62%);
+  }
+
+  .landing[data-collection="boutique"] .section-wash {
+    background-color: var(--landing-wash);
+    background-image:
+      radial-gradient(52% 46% at 82% 0%, color-mix(in srgb, var(--rose) 34%, transparent) 0%, transparent 60%),
+      radial-gradient(60% 50% at 12% 100%, color-mix(in srgb, var(--primary) 18%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--primary-soft) 42%, var(--surface)) 0%,
+        var(--landing-wash) 46%,
+        color-mix(in srgb, var(--rose) 28%, var(--surface)) 100%);
+    border-top-color: var(--landing-hairline);
+    border-bottom-color: var(--landing-hairline);
+  }
+
+  .landing[data-collection="boutique"] .section-ambient {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(58% 48% at 14% 0%, color-mix(in srgb, var(--primary) 20%, transparent) 0%, transparent 60%),
+      radial-gradient(52% 44% at 86% 10%, color-mix(in srgb, var(--rose) 32%, transparent) 0%, transparent 62%),
+      radial-gradient(64% 52% at 50% 112%, color-mix(in srgb, var(--primary-soft) 34%, transparent) 0%, transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--primary-soft) 30%, var(--background)) 0%, var(--background) 62%);
+    border-top: 1px solid var(--landing-hairline);
+    border-bottom: 1px solid var(--landing-hairline);
+  }
+
+  .landing[data-collection="boutique"] .accent-frame {
+    border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+  }
+
+  .landing[data-collection="boutique"] .section-divider {
+    background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 46%, var(--border)) 50%, transparent 100%);
+  }
+
+  .landing[data-collection="boutique"] .halo-primary {
+    background-image: radial-gradient(58% 52% at 50% 0%, color-mix(in srgb, var(--primary) 16%, transparent) 0%, transparent 72%);
+  }
+
+  .landing[data-collection="boutique"] .halo-rose {
+    background-image: radial-gradient(55% 48% at 82% 12%, color-mix(in srgb, var(--rose) 34%, transparent) 0%, transparent 70%);
+  }
+
+  .landing[data-collection="boutique"] .surface-raised {
+    border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 92%, transparent),
+      0 22px 46px -30px color-mix(in srgb, var(--foreground) 42%, transparent),
+      0 2px 12px -6px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+
+  .landing[data-collection="boutique"] .header-solid {
+    background-color: color-mix(in srgb, var(--surface) 94%, var(--primary-soft));
+    border-bottom-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+    box-shadow: 0 12px 30px -24px color-mix(in srgb, var(--foreground) 50%, transparent);
+  }
+
+  .landing[data-collection="boutique"] .footer-surface {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--primary-soft) 46%, var(--surface)) 0%, var(--surface) 48%);
+  }
+
+  .landing[data-collection="boutique"] .btn-primary {
+    background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 68%, var(--rose)) 100%);
+    box-shadow:
+      0 16px 30px -16px color-mix(in srgb, var(--primary) 58%, transparent),
+      inset 0 1px 0 color-mix(in srgb, #ffffff 38%, transparent);
+  }
+
+  .landing[data-collection="boutique"] .btn-outline {
+    background-color: color-mix(in srgb, var(--surface) 82%, var(--primary-soft));
+    border-color: color-mix(in srgb, var(--primary) 46%, var(--border));
+  }
+
+  .landing[data-collection="boutique"] .badge-strong {
+    background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 66%, var(--rose)) 100%);
+  }
+
+  .landing[data-collection="boutique"] .badge-soft {
+    background-color: color-mix(in srgb, var(--primary-soft) 68%, var(--surface));
+    border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+  }
+}
+
+/* ============================================================
+   Chic · identidad vibrante en la landing
+   Solo aplica a presets Chic (data-collection="chic").
+   Cambia fondos/bordes/sombras; NO altera el color del texto.
+   ============================================================ */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing[data-collection="chic"] {
+    --landing-wash: color-mix(in srgb, var(--rose) 12%, var(--surface));
+    --landing-hairline: color-mix(in srgb, var(--primary) 30%, var(--border));
+    background-image:
+      radial-gradient(120% 72% at 50% -8%, color-mix(in srgb, var(--rose) 22%, transparent) 0%, transparent 58%),
+      radial-gradient(82% 60% at 108% 6%, color-mix(in srgb, var(--primary) 14%, transparent) 0%, transparent 60%),
+      radial-gradient(72% 56% at -8% 24%, color-mix(in srgb, var(--primary-soft) 26%, transparent) 0%, transparent 62%),
+      radial-gradient(96% 62% at 50% 110%, color-mix(in srgb, var(--rose) 18%, transparent) 0%, transparent 62%);
+  }
+
+  .landing[data-collection="chic"] .section-wash {
+    background-color: var(--landing-wash);
+    background-image:
+      radial-gradient(52% 46% at 82% 0%, color-mix(in srgb, var(--rose) 30%, transparent) 0%, transparent 60%),
+      radial-gradient(60% 50% at 12% 100%, color-mix(in srgb, var(--primary) 16%, transparent) 0%, transparent 62%),
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--primary-soft) 34%, var(--surface)) 0%,
+        var(--landing-wash) 46%,
+        color-mix(in srgb, var(--rose) 26%, var(--surface)) 100%);
+    border-top-color: var(--landing-hairline);
+    border-bottom-color: var(--landing-hairline);
+  }
+
+  .landing[data-collection="chic"] .section-ambient {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(58% 48% at 14% 0%, color-mix(in srgb, var(--rose) 24%, transparent) 0%, transparent 60%),
+      radial-gradient(52% 44% at 86% 10%, color-mix(in srgb, var(--primary) 16%, transparent) 0%, transparent 62%),
+      radial-gradient(64% 52% at 50% 112%, color-mix(in srgb, var(--primary-soft) 30%, transparent) 0%, transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--primary-soft) 26%, var(--background)) 0%, var(--background) 62%);
+    border-top: 1px solid var(--landing-hairline);
+    border-bottom: 1px solid var(--landing-hairline);
+  }
+
+  .landing[data-collection="chic"] .accent-frame {
+    border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+  }
+
+  .landing[data-collection="chic"] .section-divider {
+    background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--primary) 46%, var(--border)) 50%, transparent 100%);
+  }
+
+  .landing[data-collection="chic"] .halo-primary {
+    background-image: radial-gradient(58% 52% at 50% 0%, color-mix(in srgb, var(--primary) 14%, transparent) 0%, transparent 72%);
+  }
+
+  .landing[data-collection="chic"] .halo-rose {
+    background-image: radial-gradient(55% 48% at 82% 12%, color-mix(in srgb, var(--rose) 32%, transparent) 0%, transparent 70%);
+  }
+
+  .landing[data-collection="chic"] .surface-raised {
+    border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 92%, transparent),
+      0 22px 46px -30px color-mix(in srgb, var(--foreground) 42%, transparent),
+      0 2px 12px -6px color-mix(in srgb, var(--rose) 30%, transparent);
+  }
+
+  .landing[data-collection="chic"] .header-solid {
+    background-color: color-mix(in srgb, var(--surface) 94%, var(--rose));
+    border-bottom-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+    box-shadow: 0 12px 30px -24px color-mix(in srgb, var(--foreground) 50%, transparent);
+  }
+
+  .landing[data-collection="chic"] .footer-surface {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--rose) 22%, var(--surface)) 0%, var(--surface) 48%);
+  }
+
+  .landing[data-collection="chic"] .btn-primary {
+    background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 80%, var(--rose)) 100%);
+    box-shadow:
+      0 16px 30px -16px color-mix(in srgb, var(--primary) 58%, transparent),
+      inset 0 1px 0 color-mix(in srgb, #ffffff 38%, transparent);
+  }
+
+  .landing[data-collection="chic"] .btn-outline {
+    background-color: color-mix(in srgb, var(--surface) 82%, var(--rose));
+    border-color: color-mix(in srgb, var(--primary) 44%, var(--border));
+  }
+
+  .landing[data-collection="chic"] .badge-strong {
+    background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 80%, var(--rose)) 100%);
+  }
+
+  .landing[data-collection="chic"] .badge-soft {
+    background-color: color-mix(in srgb, var(--primary-soft) 62%, var(--surface));
+    border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  }
+}
+
+/* ============================================================
+   Nuevo en la tienda · anillo de tarjetas (WarpCarousel)
+   Vista abierta a todo el ancho en todos los tamaños: sin cápsula
+   rosada, sin marco redondeado y con el fondo del tema integrado.
+   ============================================================ */
+
+.landing .warp-frame {
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-top: 1rem;
+  height: clamp(460px, 72vh, 620px);
+  aspect-ratio: auto;
+  overflow-x: clip;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@media (min-width: 1024px) {
+  .landing .warp-frame {
+    height: clamp(520px, 78vh, 680px);
+  }
+}
+
+.landing .warp-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.landing .warp-stage:active {
+  cursor: grabbing;
+}
+
+.landing .warp-stage:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Mientras el anillo no entra en pantalla no se descarga ni se monta el canvas.
+   El lienzo es transparente, así que el esqueleto también: sin caja ni cápsula. */
+.landing .warp-skeleton {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: transparent;
+  background-image: radial-gradient(
+    58% 46% at 50% 50%,
+    color-mix(in srgb, var(--primary) 10%, transparent) 0%,
+    transparent 72%
+  );
+}
+
+.landing .warp-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    100deg,
+    transparent 32%,
+    color-mix(in srgb, #ffffff 55%, transparent) 50%,
+    transparent 68%
+  );
+  transform: translateX(-100%);
+  animation: warp-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes warp-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Panel legible: el canvas es la pieza visual y esto la información. */
+.landing .warp-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.landing .warp-info {
+  min-width: 0;
+}
+
+.landing .warp-info .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.landing .warp-name {
+  margin-top: 0.35rem;
+  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.landing .warp-price {
+  margin-top: 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.landing .warp-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .landing .warp-badge {
+    background-color: color-mix(
+      in srgb,
+      var(--primary-soft) 80%,
+      var(--surface)
+    );
+    border-color: color-mix(in srgb, var(--primary) 28%, var(--border));
+  }
+}
+
+.landing .warp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.landing .warp-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3.5rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.landing .warp-dots {
+  display: flex;
+  align-items: center;
+}
+
+.landing .warp-dot {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.landing .warp-dot::before {
+  content: "";
+  display: block;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background-color: rgba(59, 43, 51, 0.28);
+  background-color: color-mix(in srgb, var(--foreground) 28%, transparent);
+  transition:
+    width 320ms ease,
+    background-color 320ms ease;
+}
+
+.landing .warp-dot[data-active]::before {
+  width: 1.35rem;
+  background-color: var(--primary);
+}
+
+.landing .warp-dot:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.landing .warp-hint {
+  margin-top: 0.4rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.landing .warp-noscript {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 1.25rem;
+  overflow: auto;
+  list-style: none;
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.landing .warp-noscript a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .landing .warp-panel {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .landing .warp-name {
+    font-size: 1.75rem;
+  }
+
+  .landing .warp-actions {
+    justify-content: flex-end;
+  }
+
+  .landing .warp-hint {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .warp-skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .landing .warp-dot::before {
+    transition: none;
+  }
+}
+
+/* El panel respira bajo un escenario alto en todos los tamaños y el respaldo
+   sin JS no dibuja una caja sobre la landing. Van al final para ganar a las
+   reglas base. El padding inferior evita que "Ver y reservar" y los puntos
+   queden apretados o cortados en móvil. */
+.landing .warp-panel {
+  margin-top: 2.25rem;
+  padding-bottom: 0.5rem;
+}
+
+.landing .warp-noscript {
+  background-color: transparent;
+}
+
+@media (max-width: 639.98px) {
+  .landing .warp-panel {
+    margin-top: 2.5rem;
+    padding-bottom: 1rem;
+  }
+}

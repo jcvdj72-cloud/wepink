@@ -1,0 +1,650 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fff8fa;
+  --surface: #ffffff;
+  --primary: #d4af37;
+  --primary-soft: #f3e3b3;
+  --rose: #f7d6e0;
+  --foreground: #3b2b33;
+  --muted: #8a737d;
+  --border: #f0dde4;
+  --on-primary: #1a1a1a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-rose: var(--rose);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-on-primary: var(--on-primary);
+  --color-btn-primary-bg: var(--btn-primary-bg);
+  --color-btn-primary-fg: var(--btn-primary-fg);
+  --font-sans: "Jost", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  .glass {
+    background-color: color-mix(in srgb, var(--surface) 76%, transparent);
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    box-shadow: 0 24px 60px -36px rgba(59, 43, 51, 0.5);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .field {
+    width: 100%;
+    height: 3rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border);
+    background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+    padding: 0 1rem;
+    font-size: 1rem;
+    color: var(--foreground);
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .field:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  /*
+   * Accesos rápidos del panel: tarjeta 2.5D boutique.
+   * La base inferior se dibuja con una sombra sólida y la tarjeta
+   * se desplaza al pulsar para dar la sensación de relieve real.
+   */
+  .quick-tile {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 9.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 1.4rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    background-image: linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
+    padding: 0.9rem;
+    color: var(--foreground);
+    text-align: left;
+    text-decoration: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 6px 0 rgba(59, 43, 51, 0.14),
+      0 16px 24px -18px rgba(59, 43, 51, 0.35);
+    transform: translateY(-2px);
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 160ms ease,
+      border-color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Refinamiento con color-mix. Si el navegador no lo soporta,
+     quedan los valores sólidos de la regla anterior. */
+  .quick-tile {
+    border-color: color-mix(in srgb, var(--border) 82%, var(--primary) 18%);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #ffffff 88%, var(--surface)) 0%,
+      var(--surface) 46%,
+      color-mix(in srgb, var(--surface) 88%, var(--primary-soft)) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 92%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--border) 70%, transparent),
+      0 6px 0 color-mix(in srgb, var(--primary) 18%, var(--border)),
+      0 16px 24px -18px color-mix(in srgb, var(--foreground) 38%, transparent);
+  }
+
+  @media (hover: hover) {
+    .quick-tile:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #ffffff 95%, transparent),
+        inset 0 -1px 0 color-mix(in srgb, var(--border) 65%, transparent),
+        0 7px 0 color-mix(in srgb, var(--primary) 20%, var(--border)),
+        0 20px 30px -18px color-mix(in srgb, var(--foreground) 42%, transparent);
+    }
+  }
+
+  .quick-tile:active {
+    transform: none;
+    filter: brightness(0.96);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 78%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--border) 82%, transparent),
+      0 2px 0 color-mix(in srgb, var(--primary) 16%, var(--border)),
+      0 6px 10px -8px color-mix(in srgb, var(--foreground) 32%, transparent);
+  }
+
+  .quick-tile:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .quick-tile:focus-visible {
+    outline-color: color-mix(
+      in srgb,
+      var(--primary) 72%,
+      var(--foreground)
+    );
+  }
+
+  .quick-tile--create {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, #ffffff 82%, var(--surface)) 0%,
+      color-mix(in srgb, var(--surface) 78%, var(--primary-soft)) 100%
+    );
+  }
+
+  /* Variante centrada: icono arriba, número/título y detalle al centro.
+     Mantiene la jerarquía uniforme entre todas las tarjetas del menú. */
+  .quick-tile--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Spinner discreto sobre el icono: solo aparece si la navegación tarda
+     más de 280 ms (controlado por JS). Usa el color principal del tema. */
+  .quick-tile-spinner {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.95rem;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  /* Estado de transición: ligero dim del contenido para dar feedback
+     sin perder contraste con los colores de ajustes. */
+  .quick-tile--pending {
+    filter: brightness(0.98);
+  }
+
+  .quick-tile-icon {
+    display: inline-flex;
+    height: 2.75rem;
+    width: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.95rem;
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    background-color: var(--primary-soft);
+    background-image: linear-gradient(
+      145deg,
+      var(--primary-soft) 0%,
+      var(--rose) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.88),
+      0 3px 0 rgba(59, 43, 51, 0.12);
+  }
+
+  /* Refinamiento con color-mix; el fondo sólido de arriba es el respaldo. */
+  .quick-tile-icon {
+    border-color: color-mix(in srgb, var(--border) 62%, #ffffff);
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--primary-soft) 78%, var(--surface)) 0%,
+      color-mix(in srgb, var(--rose) 56%, var(--surface)) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 88%, transparent),
+      0 3px 0 color-mix(in srgb, var(--primary) 16%, var(--border));
+  }
+
+  .quick-tile-icon--rose {
+    background-color: var(--rose);
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--rose) 82%, var(--surface)) 0%,
+      color-mix(in srgb, var(--primary-soft) 52%, var(--surface)) 100%
+    );
+  }
+
+  .quick-tile-icon--soft {
+    background-color: var(--primary-soft);
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--surface) 70%, var(--primary-soft)) 0%,
+      color-mix(in srgb, var(--primary-soft) 72%, var(--surface)) 100%
+    );
+  }
+
+  .quick-tile-icon--muted {
+    background-color: var(--border);
+    background-image: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--surface) 84%, var(--border)) 0%,
+      color-mix(in srgb, var(--border) 64%, var(--surface)) 100%
+    );
+  }
+}
+
+/* Si el navegador no soporta blur, el fondo queda sólido (legible). */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass {
+    background-color: var(--surface);
+  }
+}
+
+.shadow-soft {
+  box-shadow: 0 18px 40px -30px rgba(59, 43, 51, 0.45);
+}
+.press {
+  transition: transform 0.15s ease;
+}
+.press:active {
+  transform: scale(0.99);
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-in {
+  animation: float-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes winner-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) translateY(24px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-winner-pop {
+  animation: winner-pop 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes winner-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-winner-float {
+  animation: winner-float 2.8s ease-in-out infinite;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0) rotate(720deg);
+    opacity: 0.9;
+  }
+}
+
+.animate-confetti {
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes winner-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(212, 175, 55, 0);
+  }
+}
+
+.animate-winner-glow {
+  animation: winner-glow 1.8s ease-out infinite;
+}
+
+@keyframes winner-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(28px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.12) translateY(0);
+  }
+  75% {
+    transform: scale(0.97) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-winner-spring {
+  animation: winner-spring 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes winner-halo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.animate-winner-halo {
+  animation: winner-halo 2.2s ease-in-out infinite;
+}
+
+@keyframes winner-twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-twinkle {
+  animation: winner-twinkle 1.6s ease-in-out infinite;
+}
+
+@keyframes winner-shine {
+  0% {
+    transform: translateX(0) skewX(-12deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(420%) skewX(-12deg);
+    opacity: 0;
+  }
+}
+
+.animate-winner-shine {
+  animation: winner-shine 2.8s ease-in-out infinite;
+}
+
+@keyframes winner-rays {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.animate-winner-rays {
+  animation: winner-rays 26s linear infinite;
+}
+
+@keyframes winner-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.2%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(1%, 0.6%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes live-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-live-progress {
+  animation: live-progress 5s linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-in {
+    animation: none;
+  }
+
+  .animate-ken-burns,
+  .animate-live-progress {
+    animation: none;
+  }
+
+  /* Desactiva solo el confeti y los brillos decorativos en bucle. */
+  .animate-winner-float,
+  .animate-winner-halo,
+  .animate-twinkle,
+  .animate-winner-shine,
+  .animate-winner-rays,
+  .animate-confetti,
+  .animate-winner-glow {
+    animation: none;
+  }
+
+  /* Mantiene una entrada suave (solo opacidad) para que el contenido
+     siempre aparezca, sin encogerse ni desplazarse bajo el dedo. */
+  .animate-winner-pop,
+  .animate-winner-spring {
+    animation: winner-fade-in 200ms ease-out both;
+  }
+
+  /* En móvil la pulsación se afina con una transición breve y suave
+     (escala + brillo) en lugar de cortar toda animación, para que se
+     sienta fluida y cuidada sin perder contraste con los colores de
+     ajustes. Se respeta prefers-reduced-motion. */
+  .quick-tile {
+    transition:
+      transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .quick-tile:hover {
+    transform: none;
+  }
+
+  .quick-tile:active {
+    transform: scale(0.97);
+    filter: brightness(0.97);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 78%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--border) 82%, transparent),
+      0 2px 0 color-mix(in srgb, var(--primary) 16%, var(--border)),
+      0 6px 10px -8px color-mix(in srgb, var(--foreground) 32%, transparent);
+  }
+}
+
+/* Barra de anuncios (marquee) del encabezado de la tienda.
+   Usa tokens del tema; se pausa al pasar el cursor y se detiene
+   con prefers-reduced-motion. */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  animation: ticker-scroll 32s linear infinite;
+  will-change: transform;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* Confirmación de comprobante: animación suave sin dependencias. */
+@keyframes success-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-success-pop {
+  animation: success-pop 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes success-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.animate-success-ring {
+  animation: success-ring 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-success-pop {
+    animation: winner-fade-in 200ms ease-out both;
+  }
+
+  .animate-success-ring {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Cabecera de paletas en /admin/ajustes: entrada grande y suave.
+   Solo CSS, respetando prefers-reduced-motion (queda en opacidad). */
+@keyframes palette-headline {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-palette-headline {
+  animation: palette-headline 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-palette-headline {
+    animation: winner-fade-in 200ms ease-out both;
+  }
+}
