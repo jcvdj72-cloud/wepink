@@ -50,6 +50,7 @@ export function LandingMediaField({
   const [url, setUrl] = useState(initialUrl ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
   function clearObjectUrl() {
@@ -184,7 +185,8 @@ export function LandingMediaField({
     clearObjectUrl();
 
     const isVideo =
-      file.type.startsWith("video/") || /\.(mp4|webm|mov)$/i.test(file.name);
+      file.type.startsWith("video/") ||
+      /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name);
     if (isVideo && acceptVideo) {
       await handleVideoFile(file);
     } else {
@@ -198,7 +200,7 @@ export function LandingMediaField({
     setError(null);
   }
 
-  const isVideo = /\.(mp4|webm|mov)$/i.test(url);
+  const isVideo = /\.(mp4|webm|mov|m4v|ogv)$/i.test(url);
   const accept = acceptVideo
     ? "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
     : "image/jpeg,image/png,image/webp";
@@ -237,14 +239,19 @@ export function LandingMediaField({
         <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
           {url ? (
             isVideo ? (
-              <video
-                src={url}
-                className="h-full w-full object-cover"
-                muted
-                playsInline
-                preload="metadata"
-                aria-label={label}
-              />
+              failedUrl === url ? (
+                <Film className="h-6 w-6 text-primary" aria-hidden />
+              ) : (
+                <video
+                  src={url}
+                  className="h-full w-full object-cover"
+                  muted
+                  playsInline
+                  preload="auto"
+                  onError={() => setFailedUrl(url)}
+                  aria-label={label}
+                />
+              )
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img

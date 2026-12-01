@@ -13,6 +13,7 @@ type PlaceholderMediaProps = {
   poster?: string | null;
   videoRef?: RefObject<HTMLVideoElement | null>;
   muted?: boolean;
+  onReady?: () => void;
 };
 
 /**
@@ -34,6 +35,7 @@ export function PlaceholderMedia({
   poster,
   videoRef,
   muted = true,
+  onReady,
 }: PlaceholderMediaProps) {
   if (src && kind === "video") {
     return (
@@ -46,6 +48,8 @@ export function PlaceholderMedia({
         playsInline
         preload="metadata"
         poster={poster ?? undefined}
+        onCanPlay={onReady}
+        onError={onReady}
         aria-label={label}
       >
         <source src={src} />

@@ -21,12 +21,14 @@ const easeOut = (value: number) => 1 - Math.pow(1 - value, 3);
 /** Detecta si una URL apunta a un video (por extensión o ruta /videos/). */
 function isVideoUrl(url: string | null | undefined): boolean {
   if (!url) return false;
-  return /\.(mp4|webm|mov)(\?.*)?$/i.test(url) || url.includes("/videos/");
+  return /\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/i.test(url) || url.includes("/videos/");
 }
 
 export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) {
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [mainReady, setMainReady] = useState(false);
+  const [posterFailed, setPosterFailed] = useState(false);
 
   // Evita duplicar el video principal: si el póster o el video final
   // apuntan al mismo archivo que `video` (datos antiguos o URL pegada
@@ -164,6 +166,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 poster={posterAttr}
                 videoRef={topVideoRef}
                 muted={muted}
+                onReady={() => setMainReady(true)}
               />
             </article>
 
@@ -176,8 +179,40 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 poster={posterAttr}
                 videoRef={bottomVideoRef}
                 muted={muted}
+                onReady={() => setMainReady(true)}
               />
             </article>
+
+            {posterUrl && !posterFailed ? (
+              <div
+                aria-hidden
+                className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-500 ${
+                  !mainReady ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                {posterIsVideo ? (
+                  <video
+                    src={posterUrl}
+                    className="h-full w-full object-cover"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    onError={() => setPosterFailed(true)}
+                    aria-hidden
+                  />
+                ) : (
+                  <Image
+                    src={posterUrl}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+            ) : null}
 
             <div className="fusion-caption fusion-caption--top">
               <p className="text-[9px] uppercase tracking-[0.28em] text-white/70">
