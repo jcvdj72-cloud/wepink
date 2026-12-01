@@ -30,7 +30,7 @@ export function StoreHeader({
                 className="object-cover"
               />
             ) : (
-              "BH"
+              "WP"
             )}
           </span>
           <span className="min-w-0 leading-tight">
