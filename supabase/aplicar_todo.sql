@@ -880,7 +880,7 @@ insert into public.store_settings (
   1,
   'WePink',
   'Cuidado capilar y belleza con amor',
-  '59173960932',
+  '59178284407',
   'wepink',
   'Escanea el QR, paga el total y envíanos la foto de tu comprobante. Tu reserva queda guardada por 2 horas.',
   'Bs.',
@@ -966,7 +966,7 @@ where not exists (
 -- ============================================================
 
 update public.store_settings
-set whatsapp = '59173960932',
+set whatsapp = '59178284407',
     updated_at = now()
 where id = 1
   and (whatsapp is null or whatsapp in ('59170000000', '+59170000000'));

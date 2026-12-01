@@ -5,7 +5,7 @@ import { contrastRatio } from "@/lib/theme-presets";
 import { resolveLandingMedia, type ResolvedLandingMedia } from "@/lib/landing-media";
 import type { Json, ThemeConfig } from "@/types/database.types";
 
-export const DEFAULT_WHATSAPP = "59173960932";
+export const DEFAULT_WHATSAPP = "59178284407";
 
 export const DEFAULT_THEME: Required<ThemeConfig> = {
   background: "#FFF8FA",

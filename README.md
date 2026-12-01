@@ -33,7 +33,7 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
    correo y clave (marca *Auto Confirm User*).
 4. Edita el correo en `supabase/crear_admin.sql` y ejecútalo para darle acceso.
 5. Si instalaste antes de la Fase 2, ejecuta `supabase/migrations/0005_ajustes_fase2.sql`
-   para dejar el WhatsApp real (`59173960932`).
+    para dejar el WhatsApp real (`59178284407`).
 6. Opcional: ejecuta `supabase/tests/pruebas_fase1.sql` para comprobar stock,
    doble reserva, rifas, pagos, entrega y vencimiento. Termina en `ROLLBACK`,
    así que no deja datos.
