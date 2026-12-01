@@ -28,10 +28,24 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
 
+  // Evita duplicar el video principal: si el póster o el video final
+  // apuntan al mismo archivo que `video` (datos antiguos o URL pegada
+  // dos veces), se tratan como ausentes para no mostrar el mismo clip
+  // repetido en la portada.
+  const mainVideo = video?.trim() || null;
+  const posterUrl =
+    poster && poster.trim() && poster.trim() !== mainVideo
+      ? poster.trim()
+      : null;
+  const video3Url =
+    video3 && video3.trim() && video3.trim() !== mainVideo
+      ? video3.trim()
+      : null;
+
   // Si el póster es un video, no se puede usar como atributo `poster` de
   // <video> (requiere imagen). Se usa solo como fondo del backdrop.
-  const posterIsVideo = isVideoUrl(poster);
-  const posterAttr = posterIsVideo ? null : poster;
+  const posterIsVideo = isVideoUrl(posterUrl);
+  const posterAttr = posterIsVideo ? null : posterUrl;
 
   const topVideoRef = useRef<HTMLVideoElement>(null);
   const bottomVideoRef = useRef<HTMLVideoElement>(null);
@@ -50,7 +64,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
     const enter = Math.max(enterApproach, enterScroll);
 
     const merge = easeOut(clamp01((progress - 0.18) / 0.1));
-    const unified = video3 ? easeOut(clamp01((progress - 0.38) / 0.18)) : 0;
+    const unified = video3Url ? easeOut(clamp01((progress - 0.38) / 0.18)) : 0;
     const outro = easeOut(clamp01((progress - 0.92) / 0.08));
 
     element.style.setProperty("--enter", enter.toFixed(4));
@@ -118,10 +132,10 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
         <div className="fusion-sticky">
           <div className="fusion-frame">
             <div aria-hidden className="fusion-backdrop">
-              {poster ? (
+              {posterUrl ? (
                 posterIsVideo ? (
                   <video
-                    src={poster}
+                    src={posterUrl}
                     className="fusion-backdrop-img"
                     autoPlay
                     muted
@@ -131,7 +145,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                   />
                 ) : (
                   <Image
-                    src={poster}
+                    src={posterUrl}
                     alt=""
                     fill
                     sizes="(max-width: 768px) 100vw, 60vw"
@@ -183,13 +197,13 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
               </p>
             </div>
 
-            {video3 ? (
+            {video3Url ? (
               <div className="fusion-unified">
                 <PlaceholderMedia
                   label="[Placeholder Video 3 · video final]"
                   hint="9:16 en móvil · 16:9 en escritorio"
                   kind="video"
-                  src={video3}
+                  src={video3Url}
                   videoRef={unifiedVideoRef}
                   muted={muted}
                 />
