@@ -31,9 +31,9 @@ export function EditorialIntro({ storeName, tagline }: EditorialIntroProps) {
 
         <Reveal variant="rise" delay={140} className="mt-7">
           <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-            {tagline}. Elegimos cada producto pensando en tu cabello y en tu
-            piel, con marcas que nos gustan de verdad y una atención cercana,
-            de persona a persona.
+            {tagline}. Elegimos cada producto pensando en tu cabello, tu piel,
+            tus aromas y tu bienestar, con marcas que nos gustan de verdad y
+            una atención cercana, de persona a persona.
           </p>
           <span
             aria-hidden

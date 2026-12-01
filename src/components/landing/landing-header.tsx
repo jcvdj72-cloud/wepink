@@ -251,7 +251,7 @@ export function LandingHeader({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               type="search"
-              placeholder="Buscar shampoo, labial, sérum…"
+              placeholder="Buscar perfume, sérum, crema…"
               aria-label="Buscar productos"
               className="field"
             />

@@ -37,7 +37,8 @@ export default async function LegalPage() {
           Información
         </h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          Todo claro, en español y sin letra pequeña. Los precios están en{" "}
+          Todo claro, en español y sin letra pequeña. Somos tu boutique de
+          belleza, cuidado personal y aromas. Los precios están en{" "}
           <strong className="font-semibold text-foreground">Bs.</strong> y los
           horarios se manejan en la zona de Bolivia.
         </p>

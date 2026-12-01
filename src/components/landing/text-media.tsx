@@ -40,9 +40,9 @@ export function TextMedia({
             Cuando algo se prepara a pedido, se siente distinto
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            Algunos productos se hacen especialmente para ti. Reservas, elegimos
-            juntas los detalles y coordinamos la entrega por WhatsApp, con la
-            calma que merece tu rutina.
+            Algunos productos se preparan especialmente para ti. Reservas,
+            elegimos juntas los detalles y coordinamos la entrega por WhatsApp,
+            con la calma que merece tu rutina.
           </p>
 
           <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">

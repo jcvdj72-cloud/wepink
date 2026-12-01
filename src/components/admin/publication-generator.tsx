@@ -101,7 +101,7 @@ export function PublicationGenerator({
       ? `${availabilityLabel[selected.availability] ?? selected.availability} · Bs. ${selected.price}`
       : mode === "rifas" && raffle
         ? `${formatBs(raffle.price_per_number)} por número · Total ${formatBs(raffle.price_per_number * raffle.total_numbers)}`
-        : "Cuidado capilar y belleza con amor";
+        : "Belleza, cuidado y bienestar con amor";
 
   const posterDate = mode === "rifas" ? raffle?.draw_at?.slice(0, 10) ?? date : date;
   const dateLabel = weekdayEs(posterDate);

@@ -12,7 +12,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "Catálogo",
   description:
-    "Productos de cuidado capilar, maquillaje y belleza. Reserva fácil por WhatsApp.",
+    "Productos de belleza, cuidado personal, perfumería y bienestar: cabello, piel y aromas. Reserva fácil por WhatsApp.",
 };
 
 function cleanQuery(raw?: string): string {
@@ -146,7 +146,7 @@ export default async function CatalogoPage({
             type="search"
             name="q"
             defaultValue={query}
-            placeholder="Buscar shampoo, labial, sérum…"
+            placeholder="Buscar perfume, sérum, crema…"
             className="field pl-10 pr-10"
             aria-label="Buscar productos"
           />
@@ -225,7 +225,7 @@ export default async function CatalogoPage({
               Se prepara a pedido
             </h2>
             <p className="mt-1 max-w-lg text-sm leading-relaxed text-muted">
-              Estos productos se hacen especialmente para ti. Reserva y
+              Estos productos se preparan especialmente para ti. Reserva y
               coordinamos la entrega por WhatsApp.
             </p>
 

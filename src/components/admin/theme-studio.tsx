@@ -104,7 +104,7 @@ function MiniPhonePreview({ palette }: { palette: ThemePalette }) {
                 color: palette.primary,
               }}
             >
-              Cuidado capilar
+              Cuidado personal
             </span>
             <p className="mt-1 font-display text-base font-semibold leading-tight text-foreground">
               Óleo Reparador

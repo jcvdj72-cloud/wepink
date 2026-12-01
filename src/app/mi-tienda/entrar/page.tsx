@@ -39,7 +39,7 @@ export default async function EntrarPage({
 
         <h1 className="mt-4 font-display text-3xl text-foreground">Mi tienda</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Entra con tu correo para cuidar tus productos, reservas y rifas.
+          Entra con tu correo para gestionar tus productos, reservas y rifas.
         </p>
 
         {showAccessError ? (

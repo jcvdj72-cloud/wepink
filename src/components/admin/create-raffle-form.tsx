@@ -60,7 +60,7 @@ export function CreateRaffleForm({
             name="title"
             required
             className="field mt-1"
-            placeholder="Ej. Rifa del cabello"
+            placeholder="Ej. Rifa del perfume"
           />
         </label>
         <label className="text-sm text-foreground">

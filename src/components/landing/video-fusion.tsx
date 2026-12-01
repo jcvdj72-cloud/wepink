@@ -170,7 +170,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 Mirada uno
               </p>
               <p className="editorial-serif mt-1 text-lg text-white">
-                Cada detalle, a mano
+                La esencia, de cerca
               </p>
             </div>
 

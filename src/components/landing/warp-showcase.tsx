@@ -184,7 +184,7 @@ export function WarpShowcase({
   settings,
   id = "nuevo",
   eyebrow = "Recién llegado",
-  title = "Nuevo en la tienda",
+  title = "Nuevo en la boutique",
 }: WarpShowcaseProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -259,7 +259,7 @@ export function WarpShowcase({
               Estamos preparando lo nuevo
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
-              Mientras tanto, mira todo lo que tenemos disponible.
+              Mientras tanto, descubre todo lo que tenemos disponible.
             </p>
             <Link
               href="/catalogo"

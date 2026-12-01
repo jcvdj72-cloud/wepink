@@ -31,7 +31,7 @@ function EmptyCard() {
         WePink
       </p>
       <p className="product-title mt-1 text-sm font-medium text-foreground">
-        Producto de ejemplo
+        Producto de la boutique
       </p>
       <div className="mt-auto flex items-end justify-between gap-3 pt-4">
         <span className="text-sm font-semibold text-foreground">Bs. 0,00</span>

@@ -176,7 +176,7 @@ export const BOUTIQUE_PRESETS: BoutiquePreset[] = [
     collection: "boutique",
     tone: "Verde salvia",
     relationship: "Verde salvia botánico + Fondo rocío fresco",
-    hint: "Fresco, orgánico y revitalizante para el cabello.",
+    hint: "Fresco, orgánico y revitalizante para el cabello y la piel.",
     palette: {
       background: "#F2F7F4",
       surface: "#FFFFFF",

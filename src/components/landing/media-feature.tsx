@@ -47,8 +47,8 @@ export function MediaFeature({
             El favorito de la semana
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-            Un producto que nos encanta y que se agota rápido. Lo reservas hoy y
-            lo coordinamos contigo por WhatsApp.
+            Un favorito que se agota rápido. Lo reservas hoy y lo coordinamos
+            contigo por WhatsApp.
           </p>
 
           <div className="mt-6">
@@ -66,7 +66,7 @@ export function MediaFeature({
                   Estamos eligiendo el próximo favorito
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted">
-                  Mientras tanto, mira todo lo que tenemos disponible.
+                  Mientras tanto, descubre todo lo que tenemos disponible.
                 </p>
                 <Link
                   href="/catalogo"

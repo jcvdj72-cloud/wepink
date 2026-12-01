@@ -21,7 +21,7 @@ export const DEFAULT_THEME: Required<ThemeConfig> = {
 // Anuncio superior (franja/marquee). Se guarda dentro de theme_config
 // (jsonb existente) para no requerir migraciones.
 export const DEFAULT_TICKER_TEXT =
-  "Envíos a toda Bolivia · Atención personalizada por WhatsApp · Nueva colección disponible · Reserva fácil y paga por QR · Cuidado que se siente, WePink";
+  "Belleza que se siente · Perfumería y aromas · Atención personalizada por WhatsApp · Nueva colección disponible · Reserva fácil y paga por QR · Tu ritual empieza aquí, WePink";
 
 type StoredTheme = ThemeConfig & {
   tickerText?: unknown;
@@ -48,7 +48,7 @@ export type StoreSettings = {
 
 const FALLBACK: StoreSettings = {
   storeName: "WePink",
-  tagline: "Cuidado capilar y belleza con amor",
+  tagline: "Belleza, cuidado y bienestar con amor",
   whatsapp: DEFAULT_WHATSAPP,
   instagram: null,
   logoUrl: null,

@@ -12,7 +12,7 @@ type HeroProps = {
   heroImage?: string | null;
 };
 
-const WORDS = ["merece", "necesita", "celebra", "agradece"];
+const WORDS = ["merece", "necesita", "ama"];
 
 export function Hero({ storeName, tagline, whatsappUrl, heroImage }: HeroProps) {
   const [index, setIndex] = useState(0);
@@ -34,7 +34,7 @@ export function Hero({ storeName, tagline, whatsappUrl, heroImage }: HeroProps) 
       <div className="absolute inset-0">
         <PlaceholderMedia
           label="[Placeholder Imagen Hero]"
-          hint="1920 × 1080 px · horizontal · foto de producto o ambiente"
+          hint="1920 × 1080 px · horizontal · foto de producto o ambiente de boutique"
           src={heroImage ?? null}
           sizes="100vw"
           priority

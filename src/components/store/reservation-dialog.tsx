@@ -492,7 +492,7 @@ export function ReservationDialog({ product, settings, onClose }: Props) {
             <div className="space-y-4">
               <div className="space-y-1">
                 <h3 className="font-display text-2xl leading-tight text-foreground">
-                  Sube la Screenshot del comprobante
+                  Sube la captura del comprobante
                 </h3>
                 <p className="text-xs text-muted">
                   Te escribiremos por WhatsApp para confirmar tu reserva.

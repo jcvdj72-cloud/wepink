@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s · WePink",
   },
   description:
-    "Cuidado capilar y belleza. Reserva tus productos favoritos y participa en nuestras rifas.",
+    "Belleza, cuidado personal, perfumería y bienestar. Reserva tus favoritos y participa en nuestras rifas.",
 };
 
 export const viewport: Viewport = {
