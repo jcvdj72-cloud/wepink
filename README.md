@@ -29,7 +29,7 @@ SUPABASE_SERVICE_ROLE_KEY=sb_secret_...
    > Si la base ya tenía tablas de una versión anterior (y están vacías),
    > ejecuta primero `supabase/0000_reparar_esquema.sql` y luego
    > `aplicar_todo.sql`.
-3. En **Authentication → Users → Add user**, crea la cuenta de Maria con
+3. En **Authentication → Users → Add user**, crea la cuenta de Cami (cami@gmail.com) con
    correo y clave (marca *Auto Confirm User*).
 4. Edita el correo en `supabase/crear_admin.sql` y ejecútalo para darle acceso.
 5. Si instalaste antes de la Fase 2, ejecuta `supabase/migrations/0005_ajustes_fase2.sql`

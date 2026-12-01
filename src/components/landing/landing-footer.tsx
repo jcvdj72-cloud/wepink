@@ -20,7 +20,7 @@ type LandingFooterProps = {
 const GUARANTEES = [
   { icon: QrCode, title: "Pago por QR", detail: "Simple y seguro" },
   { icon: Clock3, title: "Reserva sencilla", detail: "Te guardamos el producto" },
-  { icon: HeartHandshake, title: "Atención directa", detail: "Hablas con Maria" },
+  { icon: HeartHandshake, title: "Atención directa", detail: "Hablas con Cami" },
   { icon: Truck, title: "Entrega coordinada", detail: "Acordamos lugar y hora" },
 ];
 

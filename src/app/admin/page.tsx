@@ -36,7 +36,7 @@ export default async function AdminHome() {
     <div className="space-y-6">
       <section>
         <h1 className="font-display text-3xl text-foreground">
-          Hola, María
+          Hola, Cami
         </h1>
       </section>
 

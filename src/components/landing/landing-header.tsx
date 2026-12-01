@@ -108,7 +108,6 @@ export function LandingHeader({
   };
 
   const ink = solid ? "text-foreground" : "text-white";
-  const softInk = solid ? "text-muted" : "text-white/75";
 
   const tickerMessages = tickerText
     .split("·")
@@ -178,15 +177,12 @@ export function LandingHeader({
                 className="object-cover"
               />
             ) : (
-              "BH"
+              "WP"
             )}
           </span>
           <span className="hidden min-w-0 flex-col leading-none sm:flex">
             <span className="truncate text-[13px] font-medium tracking-[0.18em] uppercase">
               WePink
-            </span>
-            <span className={`truncate text-[9px] tracking-[0.28em] uppercase ${softInk}`}>
-              by Maria
             </span>
           </span>
         </Link>

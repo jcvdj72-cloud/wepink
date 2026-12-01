@@ -992,3 +992,542 @@ grant select on public.public_raffle_board to anon, authenticated;
 -- Las funciones de seguridad ya tienen EXECUTE en 0001; se reafirma.
 grant execute on function public.is_admin() to anon, authenticated, service_role;
 grant execute on function public.is_admin_or_service() to anon, authenticated, service_role;
+
+-- ===== 0007_grants_privados.sql =====
+
+-- ============================================================
+-- WePink — Permisos de lectura para el panel (admin)
+-- RLS ya filtra por is_admin(); aquí solo damos el GRANT que faltaba.
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+grant select on public.reservations      to authenticated;
+grant select on public.reservation_items to authenticated;
+grant select on public.payment_proofs    to authenticated;
+grant select on public.raffle_numbers    to authenticated;
+grant select on public.admin_users       to authenticated;
+
+-- Reafirmar EXECUTE de las acciones de reserva (ya en 0002).
+grant execute on function public.confirm_payment(uuid) to authenticated;
+grant execute on function public.mark_delivered(uuid) to authenticated;
+grant execute on function public.cancel_reservation(uuid, text) to authenticated;
+
+-- ===== 0008_grants_escritura.sql =====
+
+-- ============================================================
+-- WePink — Permisos de escritura para el panel (admin)
+-- RLS ya filtra por is_admin(); aquí damos los GRANT que faltaban.
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+grant insert, update, delete on public.products          to authenticated;
+grant insert, update, delete on public.categories        to authenticated;
+grant insert, update, delete on public.raffles           to authenticated;
+grant insert, update, delete on public.raffle_numbers    to authenticated;
+grant insert, update, delete on public.store_settings    to authenticated;
+grant insert, update, delete on public.publication_posts to authenticated;
+
+-- ===== 0009_limpiar_productos.sql =====
+
+-- ============================================================
+-- WePink — Limpiar productos de prueba
+-- Oculta los 6 productos de ejemplo (reversible: is_active=true).
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+update public.products
+set is_active = false, updated_at = now()
+where slug in (
+  'shampoo-solido-romero',
+  'mascarilla-capilar-keratina',
+  'aceite-capilar-argan',
+  'labial-mate-rosa',
+  'serum-facial-vitamina-c',
+  'set-cuidado-viaje'
+);
+
+-- Opcional: eliminar solo los que no tengan reservas asociadas.
+-- delete from public.products p
+-- where p.slug in (
+--   'shampoo-solido-romero','mascarilla-capilar-keratina','aceite-capilar-argan',
+--   'labial-mate-rosa','serum-facial-vitamina-c','set-cuidado-viaje'
+-- )
+-- and not exists (select 1 from public.reservation_items ri where ri.product_id = p.id);
+
+-- ===== 0010_catalogo_real.sql =====
+
+-- ============================================================
+-- WePink — Reemplazar catálogo (6 prueba -> 7 reales)
+-- Precios/stock de referencia temporales. Idempotente.
+-- Ejecutar en el SQL Editor de Supabase.
+-- Nota: 'on_order' se normaliza a 'made_to_order'.
+-- ============================================================
+
+-- 1) Ocultar los 6 productos de prueba
+update public.products
+set is_active = false, updated_at = now()
+where slug in (
+  'shampoo-solido-romero',
+  'mascarilla-capilar-keratina',
+  'aceite-capilar-argan',
+  'labial-mate-rosa',
+  'serum-facial-vitamina-c',
+  'set-cuidado-viaje'
+);
+
+-- 2) Categorías nuevas (si no existen)
+insert into public.categories (name, slug, description, sort_order) values
+  ('Herramientas de calor', 'herramientas-de-calor', 'Cepillos, planchas y rizadores.', 4),
+  ('Protección térmica', 'proteccion-termica', 'Protectores para el cabello.', 5)
+on conflict (slug) do nothing;
+
+-- 3) Insertar los 7 productos
+insert into public.products
+  (category_id, name, slug, description, price, stock, availability, images, is_active, is_featured, sort_order)
+select
+  c.id, v.name, v.slug, v.description, v.price, v.stock,
+  v.availability::public.product_availability, '{}'::text[], true, false, v.sort_order
+from (values
+  ('tymo-hair-straightener', 'TYMO Hair Straightener (Cepillo alisador térmico)', 'Cepillo alisador térmico.', 220, 3, 'available', 'herramientas-de-calor', 1),
+  ('enzo-professional-multiestilizador', 'ENZO Professional Multiestilizador 5 en 1', 'Multiestilizador 5 en 1.', 240, 2, 'available', 'herramientas-de-calor', 2),
+  ('tymo-curlpro', 'TYMO CurlPro (Rizador automático)', 'Rizador automático.', 210, 2, 'made_to_order', 'herramientas-de-calor', 3),
+  ('tymo-rovy', 'TYMO Rovy (Plancha de ondas)', 'Plancha de ondas.', 190, 2, 'made_to_order', 'herramientas-de-calor', 4),
+  ('tymo-wave-pro', 'TYMO Wave Pro (Cepillo alisador profesional)', 'Cepillo alisador profesional.', 230, 2, 'available', 'herramientas-de-calor', 5),
+  ('protector-termico-keratina', 'Protector Térmico Capilar con Keratina', 'Protector térmico con keratina.', 85, 4, 'available', 'proteccion-termica', 6),
+  ('protector-termico-cirugia-capilar', 'Protector Térmico Capilar con Cirugía Capilar (Botox)', 'Protector térmico con cirugía capilar (botox).', 90, 4, 'available', 'proteccion-termica', 7)
+) as v(slug, name, description, price, stock, availability, category_slug, sort_order)
+join public.categories c on c.slug = v.category_slug
+on conflict (slug) do nothing;
+
+-- ===== 0011_reserva_rifas.sql =====
+
+-- ============================================================
+-- WePink — Reservar números de rifa (público)
+-- SECURITY DEFINER, transaccional, sin doble reserva.
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+create or replace function public.reserve_raffle_numbers(
+  p_raffle_id uuid,
+  p_numbers integer[],
+  p_customer_name text,
+  p_customer_phone text
+)
+returns table (
+  out_reservation_id uuid,
+  out_code text,
+  out_total numeric,
+  out_expires_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_name text := btrim(coalesce(p_customer_name, ''));
+  v_phone text := btrim(coalesce(p_customer_phone, ''));
+  v_ttl integer := 120;
+  v_res uuid := gen_random_uuid();
+  v_code text;
+  v_expires timestamptz;
+  v_total numeric(12, 2) := 0;
+  v_n integer;
+  v_attempt integer := 0;
+  v_raffle public.raffles%rowtype;
+  v_number public.raffle_numbers%rowtype;
+begin
+  if length(v_name) < 2 then
+    raise exception 'Escribe tu nombre para la reserva.' using errcode = 'P0001';
+  end if;
+  if length(regexp_replace(v_phone, '[^0-9]', '', 'g')) < 7 then
+    raise exception 'Escribe un número de WhatsApp válido.' using errcode = 'P0001';
+  end if;
+  if p_numbers is null or array_length(p_numbers, 1) is null then
+    raise exception 'Elige al menos un número.' using errcode = 'P0001';
+  end if;
+  if array_length(p_numbers, 1) > 20 then
+    raise exception 'Una reserva no puede tener más de 20 números.' using errcode = 'P0001';
+  end if;
+
+  select coalesce(reservation_ttl_minutes, 120) into v_ttl
+  from public.store_settings where id = 1;
+  v_expires := now() + make_interval(mins => coalesce(v_ttl, 120));
+
+  select * into v_raffle from public.raffles where id = p_raffle_id;
+  if not found or v_raffle.status <> 'active' then
+    raise exception 'La rifa ya no está disponible.' using errcode = 'P0001';
+  end if;
+
+  loop
+    v_attempt := v_attempt + 1;
+    v_code := 'BH-' || upper(substr(md5(random()::text || clock_timestamp()::text || v_res::text), 1, 4));
+    exit when not exists (select 1 from public.reservations r where r.code = v_code);
+    if v_attempt >= 12 then
+      raise exception 'No pudimos generar el código de la reserva.' using errcode = 'P0001';
+    end if;
+  end loop;
+
+  insert into public.reservations (
+    id, code, customer_name, customer_phone, origin, status, total,
+    expires_at, created_at, updated_at
+  ) values (
+    v_res, v_code, v_name, v_phone, 'raffle', 'pending_payment', 0,
+    v_expires, now(), now()
+  );
+
+  foreach v_n in array p_numbers loop
+    select * into v_number
+    from public.raffle_numbers
+    where raffle_id = p_raffle_id and number = v_n
+    for update;
+
+    if not found then
+      raise exception 'El número % no existe.', v_n using errcode = 'P0001';
+    end if;
+    if v_number.status <> 'available' then
+      raise exception 'El número % ya fue tomado.', v_n using errcode = 'P0001';
+    end if;
+
+    update public.raffle_numbers
+    set status = 'reserved',
+        reservation_id = v_res,
+        buyer_name = v_name,
+        buyer_phone = v_phone,
+        updated_at = now()
+    where id = v_number.id;
+
+    v_total := v_total + v_raffle.price_per_number;
+
+    insert into public.reservation_items (
+      reservation_id, kind, raffle_number_id, description, quantity,
+      unit_price, subtotal, restock_on_cancel
+    ) values (
+      v_res, 'raffle_number', v_number.id,
+      'Número ' || v_number.number || ' · ' || v_raffle.title,
+      1, v_raffle.price_per_number, v_raffle.price_per_number, false
+    );
+  end loop;
+
+  update public.reservations r
+  set total = v_total, updated_at = now()
+  where r.id = v_res;
+
+  return query select v_res, v_code, v_total, v_expires;
+end;
+$$;
+
+grant execute on function public.reserve_raffle_numbers(uuid, integer[], text, text)
+  to anon, authenticated, service_role;
+
+-- ===== 0012_rifas_personalizacion.sql =====
+
+-- ============================================================
+-- WePink — Personalización visual de rifas
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+alter table public.raffles
+  add column if not exists subtitle text,
+  add column if not exists rules text,
+  add column if not exists badge text,
+  add column if not exists product_id uuid references public.products(id) on delete set null,
+  add column if not exists prize_image_url text,
+  add column if not exists columns_count integer not null default 10 check (columns_count between 4 and 20),
+  add column if not exists card_bg text not null default '#FFFFFF',
+  add column if not exists accent text not null default '#D4AF37',
+  add column if not exists available_color text not null default '#FFFFFF',
+  add column if not exists reserved_color text not null default '#F3E3B3',
+  add column if not exists paid_color text not null default '#1f7a45',
+  add column if not exists occupied_display text not null default 'emoji'
+    check (occupied_display in ('name', 'emoji')),
+  add column if not exists occupied_emoji text not null default '💖';
+
+drop view if exists public.public_raffle_board;
+
+create view public.public_raffle_board
+with (security_invoker = false) as
+select
+  rf.id,
+  rf.title,
+  rf.description,
+  rf.subtitle,
+  rf.rules,
+  rf.badge,
+  rf.image_url,
+  rf.prize_image_url,
+  rf.product_id,
+  rf.price_per_number,
+  rf.total_numbers,
+  rf.draw_at,
+  rf.status,
+  rf.show_buyer_names,
+  rf.occupied_display,
+  rf.occupied_emoji,
+  rf.columns_count,
+  rf.card_bg,
+  rf.accent,
+  rf.available_color,
+  rf.reserved_color,
+  rf.paid_color,
+  coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'number', rn.number,
+        'status', rn.status,
+        'buyer_name', case when rf.show_buyer_names then rn.buyer_name else null end,
+        'display', case
+          when rn.status = 'available' then null
+          when rf.show_buyer_names then rn.buyer_name
+          else rf.occupied_emoji
+        end
+      ) order by rn.number
+    ) filter (where rn.id is not null),
+    '[]'::jsonb
+  ) as numbers,
+  count(rn.id) filter (where rn.status <> 'available') as taken_count,
+  count(rn.id) filter (where rn.status = 'available') as available_count
+from public.raffles rf
+left join public.raffle_numbers rn on rn.raffle_id = rf.id
+where rf.status in ('active', 'finished')
+group by rf.id;
+
+grant select on public.public_raffle_board to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===== 0013_expiracion_grant.sql =====
+
+-- ============================================================
+-- WePink — Permitir ejecutar la expiración de reservas
+-- La función expire_reservations() ya existe (0002) y es SECURITY DEFINER;
+-- se invoca desde el panel (lógica de servidor, sin triggers).
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+grant execute on function public.expire_reservations() to authenticated;
+
+-- ===== 0014_compras_gastos.sql =====
+
+create table if not exists public.purchases (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid references public.products(id) on delete set null,
+  quantity integer not null check (quantity > 0),
+  cost numeric(12,2) not null default 0 check (cost >= 0),
+  note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.expenses (
+  id uuid primary key default gen_random_uuid(),
+  amount numeric(12,2) not null check (amount >= 0),
+  description text not null default 'Gasto',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.purchases enable row level security;
+alter table public.expenses enable row level security;
+drop policy if exists "purchases admin" on public.purchases;
+create policy "purchases admin" on public.purchases for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "expenses admin" on public.expenses;
+create policy "expenses admin" on public.expenses for all to authenticated using (public.is_admin()) with check (public.is_admin());
+revoke all on public.purchases from anon;
+revoke all on public.expenses from anon;
+grant select, insert, update, delete on public.purchases to authenticated;
+grant select, insert, update, delete on public.expenses to authenticated;
+
+-- ===== 0015_sorteo_rifas.sql =====
+
+-- ============================================================
+-- WePink — Sorteo de rifas
+-- Columnas de ganadores + RPC transaccional (sin triggers).
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+alter table public.raffles
+  add column if not exists winners_count integer not null default 1
+    check (winners_count between 1 and 100),
+  add column if not exists winning_numbers integer[] not null default '{}',
+  add column if not exists drawn_at timestamptz;
+
+-- ---------- Sortear ganadores (solo números pagados) ----------
+create or replace function public.draw_raffle_winners(
+  p_raffle_id uuid,
+  p_winners integer default null
+)
+returns table (
+  number integer,
+  buyer_name text
+)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_count integer;
+  v_raffle public.raffles%rowtype;
+begin
+  if not public.is_admin_or_service() then
+    raise exception 'No autorizado.' using errcode = '42501';
+  end if;
+
+  select * into v_raffle from public.raffles rf where rf.id = p_raffle_id for update;
+  if not found then
+    raise exception 'La rifa no existe.' using errcode = 'P0001';
+  end if;
+  if v_raffle.status <> 'active' then
+    raise exception 'La rifa no está activa.' using errcode = 'P0001';
+  end if;
+
+  v_count := least(greatest(coalesce(p_winners, v_raffle.winners_count), 1), 100);
+
+  if not exists (
+    select 1 from public.raffle_numbers rn
+    where rn.raffle_id = p_raffle_id and rn.status = 'paid'
+  ) then
+    raise exception 'No hay números pagados para sortear.' using errcode = 'P0001';
+  end if;
+
+  return query
+  with picked as materialized (
+    select rn.number, rn.buyer_name
+    from public.raffle_numbers rn
+    where rn.raffle_id = p_raffle_id and rn.status = 'paid'
+    order by random()
+    limit v_count
+  ),
+  upd as (
+    update public.raffles rf
+    set winning_numbers = array(select p.number from picked p),
+        drawn_at = now(),
+        status = 'finished',
+        updated_at = now()
+    where rf.id = p_raffle_id
+    returning rf.id
+  )
+  select p.number, p.buyer_name
+  from picked p, upd;
+end;
+$$;
+
+revoke all on function public.draw_raffle_winners(uuid, integer) from public, anon;
+grant execute on function public.draw_raffle_winners(uuid, integer)
+  to authenticated, service_role;
+
+-- ---------- Vista pública con ganadores ----------
+create or replace view public.public_raffle_board
+with (security_invoker = false) as
+select
+  rf.id,
+  rf.title,
+  rf.description,
+  rf.subtitle,
+  rf.rules,
+  rf.badge,
+  rf.image_url,
+  rf.prize_image_url,
+  rf.product_id,
+  rf.price_per_number,
+  rf.total_numbers,
+  rf.draw_at,
+  rf.status,
+  rf.show_buyer_names,
+  rf.occupied_display,
+  rf.occupied_emoji,
+  rf.columns_count,
+  rf.card_bg,
+  rf.accent,
+  rf.available_color,
+  rf.reserved_color,
+  rf.paid_color,
+  coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'number', rn.number,
+        'status', rn.status,
+        'buyer_name', case when rf.show_buyer_names then rn.buyer_name else null end,
+        'display', case
+          when rn.status = 'available' then null
+          when rf.show_buyer_names then rn.buyer_name
+          else rf.occupied_emoji
+        end
+      ) order by rn.number
+    ) filter (where rn.id is not null),
+    '[]'::jsonb
+  ) as numbers,
+  count(rn.id) filter (where rn.status <> 'available') as taken_count,
+  count(rn.id) filter (where rn.status = 'available') as available_count,
+  rf.winners_count,
+  rf.winning_numbers,
+  rf.drawn_at
+from public.raffles rf
+left join public.raffle_numbers rn on rn.raffle_id = rf.id
+where rf.status in ('active', 'finished')
+group by rf.id;
+
+grant select on public.public_raffle_board to anon, authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===== 0016_vista_rifas_fechas.sql =====
+
+-- ============================================================
+-- WePink — Vista pública de rifas con fechas
+-- Agrega created_at/updated_at para el fallback de vigencia.
+-- Ejecutar en el SQL Editor de Supabase.
+-- ============================================================
+
+create or replace view public.public_raffle_board
+with (security_invoker = false) as
+select
+  rf.id,
+  rf.title,
+  rf.description,
+  rf.subtitle,
+  rf.rules,
+  rf.badge,
+  rf.image_url,
+  rf.prize_image_url,
+  rf.product_id,
+  rf.price_per_number,
+  rf.total_numbers,
+  rf.draw_at,
+  rf.status,
+  rf.show_buyer_names,
+  rf.occupied_display,
+  rf.occupied_emoji,
+  rf.columns_count,
+  rf.card_bg,
+  rf.accent,
+  rf.available_color,
+  rf.reserved_color,
+  rf.paid_color,
+  coalesce(
+    jsonb_agg(
+      jsonb_build_object(
+        'number', rn.number,
+        'status', rn.status,
+        'buyer_name', case when rf.show_buyer_names then rn.buyer_name else null end,
+        'display', case
+          when rn.status = 'available' then null
+          when rf.show_buyer_names then rn.buyer_name
+          else rf.occupied_emoji
+        end
+      ) order by rn.number
+    ) filter (where rn.id is not null),
+    '[]'::jsonb
+  ) as numbers,
+  count(rn.id) filter (where rn.status <> 'available') as taken_count,
+  count(rn.id) filter (where rn.status = 'available') as available_count,
+  rf.winners_count,
+  rf.winning_numbers,
+  rf.drawn_at,
+  rf.created_at,
+  rf.updated_at
+from public.raffles rf
+left join public.raffle_numbers rn on rn.raffle_id = rf.id
+where rf.status in ('active', 'finished')
+group by rf.id;
+
+grant select on public.public_raffle_board to anon, authenticated;
+
+notify pgrst, 'reload schema';

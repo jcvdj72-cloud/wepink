@@ -61,7 +61,7 @@ export async function getEarnings(): Promise<Earnings> {
 
   // Rifas: dos fuentes que NO se solapan.
   //  1) Reservas de rifa confirmadas/entregadas: usan el unit_price congelado
-  //     al reservar (reservation_items), así el precio no cambia si Maria
+  //     al reservar (reservation_items), así el precio no cambia si Cami
   //     edita la rifa después.
   //  2) Números marcados "paid" directamente desde el panel (venta directa
   //     sin reserva): no tienen reservation_id, así que se valoran al
