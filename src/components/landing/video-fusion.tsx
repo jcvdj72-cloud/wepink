@@ -27,8 +27,9 @@ function isVideoUrl(url: string | null | undefined): boolean {
 export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) {
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
-  const [mainReady, setMainReady] = useState(false);
+  const [posterVisible, setPosterVisible] = useState(true);
   const [posterFailed, setPosterFailed] = useState(false);
+  const posterVisibleRef = useRef(true);
 
   // Evita duplicar el video principal: si el póster o el video final
   // apuntan al mismo archivo que `video` (datos antiguos o URL pegada
@@ -66,6 +67,11 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
     const enter = Math.max(enterApproach, enterScroll);
 
     const merge = easeOut(clamp01((progress - 0.18) / 0.1));
+    const showPoster = merge < 0.55;
+    if (showPoster !== posterVisibleRef.current) {
+      posterVisibleRef.current = showPoster;
+      setPosterVisible(showPoster);
+    }
     const unified = video3Url ? easeOut(clamp01((progress - 0.38) / 0.18)) : 0;
     const outro = easeOut(clamp01((progress - 0.92) / 0.08));
 
@@ -143,7 +149,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                     muted
                     loop
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                   />
                 ) : (
                   <Image
@@ -166,7 +172,6 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 poster={posterAttr}
                 videoRef={topVideoRef}
                 muted={muted}
-                onReady={() => setMainReady(true)}
               />
             </article>
 
@@ -179,7 +184,6 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
                 poster={posterAttr}
                 videoRef={bottomVideoRef}
                 muted={muted}
-                onReady={() => setMainReady(true)}
               />
             </article>
 
@@ -187,7 +191,7 @@ export function VideoFusion({ video, poster, video3 = null }: VideoFusionProps) 
               <div
                 aria-hidden
                 className={`pointer-events-none absolute inset-0 z-[2] transition-opacity duration-500 ${
-                  !mainReady ? "opacity-100" : "opacity-0"
+                  posterVisible && !posterFailed ? "opacity-100" : "opacity-0"
                 }`}
               >
                 {posterIsVideo ? (
